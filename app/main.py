@@ -4,7 +4,7 @@ from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from . import core
+from . import core, genie
 
 class Item(BaseModel): dish_id: str; name: str; quantity: int; price: int
 class Cart(BaseModel): items: list[Item]; total: int; restaurant: str | None; eta_minutes: int | None
@@ -87,6 +87,7 @@ route("/api/eval/token", Profile, lambda b: core.create_user(clean(b)))
 route("/api/signup", Signup, lambda b: core.create_user(clean(b, "email", "password"), b.email.lower(), b.password))
 route("/api/login", Login, lambda b: core.login(b.email.lower(), b.password))
 
+genie.register(mcp)
 inner = mcp.streamable_http_app()
 
 async def app(scope, receive, send):
